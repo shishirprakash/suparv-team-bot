@@ -34,8 +34,6 @@ export function formatBlogDraft(b: BlogDraft): string {
     preview + (b.bodyMarkdown.length > preview.length ? '\n…(truncated)' : ''),
     '```',
     '',
-    `To publish, *@-mention* Shraddha or Shishir together with the word \`publish\` in a reply.`,
-    `Example: \`@shraddha publish\` or \`@shishir publish\`.`,
-    `Other options: \`changes: <feedback>\` or \`reject\`.`,
+    `Reply \`publish\` (or \`approve\`) to make it live, \`changes: <feedback>\` to revise, or \`reject\` to discard.`,
   ].join('\n');
 }

@@ -244,7 +244,7 @@ export class Router {
         assign({ task, from: 'ricky', to: 'anya', subject });
         setStatus({ task, by: 'anya', status: 'in_progress' });
         await ricky.say(
-          `🦝 *Task #${task}* — blog request received. Routing to ✍️ Anya. Blogs are *always reviewable* — they don't autopublish. To publish, @-mention Shraddha or Shishir with the word \`publish\` in this thread.`,
+          `🦝 *Task #${task}* — blog request received. Routing to ✍️ Anya. Blogs are *always reviewable* — they don't autopublish. When the draft is ready, reply \`publish\` in this thread to make it live, or \`reject\` to discard.`,
           { threadTs: ctx.threadTs },
         );
         void runBlogDraftFlow({
@@ -343,7 +343,7 @@ export class Router {
         if (!tracked) {
           if (intent.target === 'approve') {
             await ricky.say(
-              `🦝 \`approve\` noted but no active draft in this thread. If you meant to publish a blog, please @-mention Shraddha or Shishir along with \`publish\`.`,
+              `🦝 \`approve\` noted but no active draft in this thread. If you meant to publish a blog, reply \`publish\` in the draft thread.`,
               { threadTs: ctx.threadTs },
             );
           } else {
@@ -361,10 +361,14 @@ export class Router {
               bots: { anya: this.bots.anya, ricky: this.bots.ricky },
             });
           } else if (tracked.kind === 'blog') {
-            await ricky.say(
-              `🦝 blogs need an @-mention to publish. Please reply with \`@shraddha publish\` or \`@shishir publish\`.`,
-              { threadTs: ctx.threadTs },
-            );
+            // `approve` in a blog thread — treat as publish (same intent, lower friction).
+            approved({ task: tracked.id, by: 'shraddha', via: 'slack' });
+            await publishBlogFromThread({
+              taskId: tracked.id,
+              threadTs: ctx.threadTs,
+              approvedBy: 'shraddha',
+              bots: { anya: this.bots.anya, ricky: this.bots.ricky },
+            });
           } else if (tracked.kind === 'other' && (tracked.meta as { unpublishTarget?: unknown })?.unpublishTarget) {
             approved({ task: tracked.id, by: 'shraddha', via: 'slack' });
             await confirmUnpublishFromThread({

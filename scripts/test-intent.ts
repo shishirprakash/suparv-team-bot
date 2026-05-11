@@ -34,6 +34,9 @@ const intentCases = [
   { label: 'confirm word', text: 'confirm', expectKind: 'approval' },
   { label: 'approve word', text: 'approve', expectKind: 'approval' },
   { label: 'blog request', text: 'write a blog about renting lehengas in Varanasi', expectKind: 'blog_request' },
+  { label: 'bare publish word', text: 'publish', expectKind: 'blog_publish' },
+  { label: 'publish with @-mention', text: '<@U123> publish', expectKind: 'blog_publish' },
+  { label: 'publish inside sentence', text: 'looks great, please publish this', expectKind: 'blog_publish' },
 ];
 
 for (const c of intentCases) {

@@ -95,19 +95,19 @@ export function classify(input: IntentInput): Intent {
   if (/^undo\b/.test(t)) return { kind: 'approval', target: 'undo', reason: 'literal undo' };
   if (/^continue\b/.test(t)) return { kind: 'approval', target: 'continue', reason: 'literal continue (after pause)' };
 
-  // --- Blog publish — requires @-mention of Shraddha or Shishir + the word "publish"
+  // --- Blog publish — any `publish` keyword from a human counts.
+  // Thread context is the gate (router checks `tracked.kind === 'blog'`); the
+  // earlier @-mention requirement was defensive overkill and confused users.
+  // If a known Shraddha/Shishir Slack user ID is configured AND mentioned, we
+  // record it for the ledger; otherwise default to "shraddha" as the actor.
   if (/\bpublish\b/.test(t)) {
     const mentionedShraddha = input.shraddhaUserId ? raw.includes(`<@${input.shraddhaUserId}>`) : false;
     const mentionedShishir = input.shishirUserId ? raw.includes(`<@${input.shishirUserId}>`) : false;
-    if (mentionedShraddha || mentionedShishir) {
-      return {
-        kind: 'blog_publish',
-        mentioned: mentionedShishir ? 'shishir' : 'shraddha',
-        reason: '@-mention + publish keyword',
-      };
-    }
-    // "publish" alone — flag as approval intent but with no specific target, router will ask for @-mention
-    return { kind: 'approval', target: 'approve', reason: 'publish keyword without @-mention' };
+    return {
+      kind: 'blog_publish',
+      mentioned: mentionedShishir ? 'shishir' : mentionedShraddha ? 'shraddha' : null,
+      reason: 'publish keyword',
+    };
   }
 
   // --- Image uploads → Mira
