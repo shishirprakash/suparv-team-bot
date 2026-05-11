@@ -1,0 +1,29 @@
+{
+  "name": "suparv-team-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Four-bot Slack service for the Suparv AI team (Ricky, Mira, Anya, Dev). Connects via Socket Mode; routes events through Ricky.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "node --enable-source-maps dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "typecheck": "tsc -p . --noEmit",
+    "lint": "echo 'TODO: add eslint config'"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.27.0",
+    "@sanity/client": "^6.21.0",
+    "@slack/bolt": "^3.21.4",
+    "@slack/web-api": "^7.4.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsx": "^4.16.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+!.env.example
+# Runtime state — contains task history, cached image bytes, and PII. Never commit.
+ledger/*.jsonl
+ledger/state.json
+ledger/.bot.pid
+ledger/.counter
+ledger/voice-notes.md
+.DS_Store
