@@ -57,7 +57,18 @@ function randomKey(): string {
   return Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-6);
 }
 
-function toSanityBlogDoc(post: BlogPostDoc): Record<string, unknown> {
+/**
+ * Build a Sanity blogPost doc.
+ *
+ * The website's GROQ queries (in suparv-in/src/lib/sanity/queries.ts) filter
+ * with `&& published == true`. So a blog is invisible on the live site unless
+ * `published === true` is set on the doc. `publishedAt` is informational only.
+ *
+ * - For the draft (drafts.* doc): `published: false`. Studio shows it as Draft.
+ * - For the published doc: `published: true` is set by publishBlogDraft before
+ *   the createOrReplace, so the live site picks it up via ISR.
+ */
+function toSanityBlogDoc(post: BlogPostDoc, opts: { published: boolean }): Record<string, unknown> {
   return {
     _type: 'blogPost',
     title: post.title,
@@ -65,7 +76,8 @@ function toSanityBlogDoc(post: BlogPostDoc): Record<string, unknown> {
     excerpt: post.excerpt,
     tags: post.tags,
     body: bodyAsPortableText(post.bodyMarkdown),
-    publishedAt: new Date().toISOString(),
+    published: opts.published,
+    publishedAt: opts.published ? new Date().toISOString() : null,
   };
 }
 
@@ -76,7 +88,7 @@ export async function createBlogDraft(post: BlogPostDoc): Promise<{ id: string; 
     );
   }
   const client = writeClient();
-  const body = toSanityBlogDoc(post);
+  const body = toSanityBlogDoc(post, { published: false });
   const doc = {
     _id: `drafts.blog-${post.slug}`,
     _type: 'blogPost' as const,
@@ -104,10 +116,16 @@ export async function publishBlogDraft(draftId: string): Promise<{ id: string; p
   }
   const { _id: _ignore, _rev: _alsoIgnore, ...rest } = draft as Record<string, unknown>;
   const tx = client.transaction();
-  const published = { _id: publishedId, _type: 'blogPost' as const, ...rest } as {
-    _id: string;
-    _type: string;
-  } & Record<string, unknown>;
+  // CRITICAL: the live site filters with `published == true`. Without this
+  // flag set on the published doc, the blog is invisible to the site even
+  // though it's in Sanity. Also refresh publishedAt to the moment of publish.
+  const published = {
+    _id: publishedId,
+    _type: 'blogPost' as const,
+    ...rest,
+    published: true,
+    publishedAt: new Date().toISOString(),
+  } as { _id: string; _type: string } & Record<string, unknown>;
   tx.createOrReplace(published);
   tx.delete(draftId);
   await tx.commit();
